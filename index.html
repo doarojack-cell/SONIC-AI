@@ -1,0 +1,484 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SONIC AI Studio</title>
+<style>
+:root{
+--bg:#090d14;--panel:#111823;--line:#283548;
+--text:#e8eff8;--muted:#8998ad;
+--cyan:#42dfd0;--blue:#579fff;
+--purple:#a77aff;--pink:#ed70b0;--gold:#e6b85d;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+font:13px Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{background:#192536;color:var(--text);
+border:1px solid var(--line);border-radius:7px;
+padding:8px 11px;cursor:pointer}
+button:hover{border-color:var(--cyan)}
+.app{min-height:100vh;display:flex;flex-direction:column}
+header{height:75px;display:flex;align-items:center;gap:20px;
+padding:12px 18px;background:#0d121a;
+border-bottom:1px solid var(--line)}
+.logo{font-size:19px;font-weight:bold;white-space:nowrap}
+.logo span{color:var(--purple)}
+.project{flex:1;min-width:150px}
+.project strong{font-size:14px}
+.meta{display:flex;gap:6px;margin-top:6px}
+.tag{background:#202b3b;padding:4px 8px;
+border-radius:5px;color:#c5d2e2;font-size:11px}
+.transport{display:flex;align-items:center;gap:8px}
+.play{background:var(--cyan);color:#071514;
+border:0;border-radius:50%;width:38px;height:38px}
+.actions{display:flex;gap:7px}
+.export{background:linear-gradient(110deg,#339ed0,#9455e4)}
+.layout{display:grid;grid-template-columns:70px minmax(0,1fr) 310px;
+flex:1;min-height:600px}
+nav{background:#0e141e;border-right:1px solid var(--line);
+display:flex;flex-direction:column;align-items:center;padding:8px 4px}
+nav button{width:60px;height:58px;border:0;background:none;
+color:#a6b2c4;font-size:10px;display:flex;
+flex-direction:column;align-items:center;justify-content:center;gap:5px}
+nav button span{font-size:19px}
+nav button.active{color:var(--cyan);background:#182632}
+.editor{min-width:0;display:flex;flex-direction:column}
+.ruler{height:43px;background:#111a27;display:flex;
+align-items:center;border-bottom:1px solid var(--line)}
+.ruler strong{width:220px;padding:12px;flex:none}
+.ticks{display:flex;justify-content:space-around;flex:1;
+min-width:580px;color:var(--muted)}
+.timeline{overflow:auto;flex:1}
+.track{display:grid;grid-template-columns:220px minmax(580px,1fr);
+height:105px;border-bottom:1px solid var(--line);
+min-width:800px}
+.info{background:#121b27;padding:12px;
+border-right:1px solid var(--line);
+border-left:4px solid var(--c)}
+.name{font-weight:bold}
+.sub{font-size:11px;color:var(--muted);margin:4px 0 10px}
+.meter{display:flex;gap:3px;margin-bottom:8px}
+.meter i{height:5px;width:38px;background:var(--c);opacity:.8}
+.controls{display:flex;gap:5px;align-items:center}
+.small{font-size:10px;padding:3px 6px}
+.lane{position:relative;background:#0c121c;padding:5px}
+.clip{height:100%;position:relative;overflow:hidden;
+border:1px solid color-mix(in srgb,var(--c),transparent 35%);
+background:color-mix(in srgb,var(--c),transparent 90%);
+border-radius:6px}
+.clip label{position:absolute;z-index:2;top:5px;left:8px;
+font-size:10px;color:var(--c)}
+canvas{width:100%;height:100%;display:block}
+.playhead{position:absolute;top:0;bottom:0;left:36%;
+width:2px;background:#59aaff;z-index:4;pointer-events:none}
+.bottom{padding:12px;background:#111a27;
+border-top:1px solid var(--line);display:flex;
+align-items:center;gap:12px;flex-wrap:wrap}
+.prompt{flex:1;min-width:180px;color:#c6d2e1}
+.prompt small{display:block;color:var(--muted);margin-bottom:5px}
+.side{background:#101721;border-left:1px solid var(--line);
+display:flex;flex-direction:column;min-height:0}
+.side h3{font-size:12px;letter-spacing:1px;
+padding:14px;margin:0;border-bottom:1px solid var(--line)}
+.sidebody{padding:13px;overflow:auto;display:flex;
+flex-direction:column;gap:14px}
+.status{font-weight:bold;color:var(--cyan)}
+.chat{display:flex;flex-direction:column;gap:9px}
+.msg{padding:11px;background:#1b2635;border:1px solid #2b3b50;
+border-radius:9px;color:#cbd6e5;font-size:12px}
+.msg.user{align-self:flex-end;background:#16404a}
+.suggestions{display:flex;gap:5px;flex-wrap:wrap}
+.suggestions button{font-size:10px;padding:6px}
+.composer{padding:9px;border:1px solid #35465b;
+border-radius:9px;background:#172130}
+textarea{width:100%;height:65px;background:transparent;
+border:0;outline:0;color:white;resize:vertical}
+.composerfoot{display:flex;justify-content:space-between}
+.generate{background:linear-gradient(100deg,#248d9b,#7955d3);
+border:0;font-weight:bold}
+.control{display:grid;grid-template-columns:105px 1fr;
+gap:8px;align-items:center;font-size:11px;color:#c4d0df}
+.control input{width:100%;accent-color:#9278e8}
+select{background:#1c2939;color:white;border:1px solid #35465b;
+border-radius:7px;padding:8px;width:100%}
+.section{font-weight:bold}
+.toast{position:fixed;bottom:18px;left:50%;
+transform:translateX(-50%);background:#26394e;
+padding:11px 16px;border-radius:9px;display:none;z-index:9}
+@media(max-width:900px){
+.layout{grid-template-columns:55px minmax(0,1fr)}
+nav button{width:46px}
+.side{grid-column:1/-1;border-top:1px solid var(--line);
+min-height:430px}
+.ruler strong{width:160px}
+.track{grid-template-columns:160px minmax(580px,1fr)}
+}
+@media(max-width:550px){
+header{height:auto;flex-wrap:wrap;gap:9px;padding:10px}
+.project{order:3;flex-basis:100%}
+.actions{margin-left:auto}
+.transport{margin-left:auto}
+.layout{grid-template-columns:48px minmax(0,1fr)}
+nav button{width:42px;height:51px;font-size:9px}
+nav button span{font-size:17px}
+.ruler strong{width:130px;font-size:10px}
+.track{grid-template-columns:130px minmax(580px,1fr);height:95px}
+.info{padding:9px 6px}
+.name{font-size:11px}
+.sub{font-size:9px}
+.bottom{padding:9px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<div class="logo"><span>◢</span> SONIC AI</div>
+<div class="project">
+<strong>Cinematic Synthwave — Midnight Drive</strong>
+<div class="meta">
+<span class="tag">122 BPM</span>
+<span class="tag">4/4</span>
+<span class="tag">G minor</span>
+</div>
+</div>
+<div class="transport">
+<button id="restart">|◀</button>
+<button class="play" id="play">▶</button>
+<button id="stop">■</button>
+<button id="record">●</button>
+</div>
+<div class="actions">
+<button id="quick">ϟ Generate</button>
+<button class="export" id="export">⇩ Export</button>
+</div>
+</header>
+
+<div class="layout">
+<nav>
+<button class="active"><span>▣</span>Project</button>
+<button><span>♬</span>Sounds</button>
+<button><span>≋</span>Stems</button>
+<button><span>⌘</span>Chords</button>
+<button><span>▤</span>MIDI</button>
+<button><span>☷</span>Effects</button>
+<button><span>✧</span>AI Tools</button>
+<button><span>◷</span>History</button>
+<button><span>⚙</span>Settings</button>
+</nav>
+
+<main class="editor">
+<div class="ruler">
+<strong>TRACKS　＋</strong>
+<div class="ticks" id="ticks"></div>
+</div>
+
+<div class="timeline" id="timeline">
+<div class="playhead" id="playhead"></div>
+
+<div class="track" style="--c:#45d8c7">
+<div class="info">
+<div class="name">AI Synth Lead</div>
+<div class="sub">[80s Neon Arp]</div>
+<div class="meter"><i></i><i></i></div>
+<div class="controls"><button class="small mute">M</button><button class="small solo">S</button><span class="sub">Reverb · Delay</span></div>
+</div>
+<div class="lane"><div class="clip"><label>AI Synth Lead</label><canvas data-kind="lead"></canvas></div></div>
+</div>
+
+<div class="track" style="--c:#579fff">
+<div class="info">
+<div class="name">AI Bassline</div>
+<div class="sub">[Deep Analog Moog]</div>
+<div class="meter"><i></i><i></i></div>
+<div class="controls"><button class="small mute">M</button><button class="small solo">S</button><span class="sub">Volume</span></div>
+</div>
+<div class="lane"><div class="clip"><label>AI Bassline</label><canvas data-kind="bass"></canvas></div></div>
+</div>
+
+<div class="track" style="--c:#a579ff">
+<div class="info">
+<div class="name">AI Drums</div>
+<div class="sub">[Retro Cyber Kit]</div>
+<div class="meter"><i></i><i></i></div>
+<div class="controls"><button class="small mute">M</button><button class="small solo">S</button><span class="sub">Volume</span></div>
+</div>
+<div class="lane"><div class="clip"><label>AI Drums</label><canvas data-kind="drums"></canvas></div></div>
+</div>
+
+<div class="track" style="--c:#ed70ae">
+<div class="info">
+<div class="name">AI Vocal Chops</div>
+<div class="sub">[Ethereal Melodic]</div>
+<div class="meter"><i></i><i></i></div>
+<div class="controls"><button class="small mute">M</button><button class="small solo">S</button><span class="sub">Volume</span></div>
+</div>
+<div class="lane"><div class="clip"><label>AI Vocal Chops</label><canvas data-kind="vocal"></canvas></div></div>
+</div>
+
+<div class="track" style="--c:#8e78ee">
+<div class="info">
+<div class="name">AI Pads &amp; Chords</div>
+<div class="sub">[Warm Ambient]</div>
+<div class="meter"><i></i><i></i></div>
+<div class="controls"><button class="small mute">M</button><button class="small solo">S</button><span class="sub">Volume</span></div>
+</div>
+<div class="lane"><div class="clip"><label>AI Pads &amp; Chords</label><canvas data-kind="pads"></canvas></div></div>
+</div>
+
+<div class="track" style="--c:#d6a64f">
+<div class="info">
+<div class="name">AI FX &amp; Risers</div>
+<div class="sub">[Cinematic Drops]</div>
+<div class="meter"><i></i><i></i></div>
+<div class="controls"><button class="small mute">M</button><button class="small solo">S</button><span class="sub">Volume</span></div>
+</div>
+<div class="lane"><div class="clip"><label>AI FX &amp; Risers</label><canvas data-kind="fx"></canvas></div></div>
+</div>
+</div>
+
+<div class="bottom">
+<div class="prompt">
+<small>✧ AI PROMPT</small>
+<span id="summary">Cinematic synthwave with driving bass, vintage 80s arpeggios, ethereal vocal chops and futuristic atmosphere.</span>
+</div>
+<button id="regen">REGENERATE</button>
+<button class="generate" id="stems">GENERATE STEMS</button>
+</div>
+</main>
+
+<aside class="side">
+<h3>AI CO-PRODUCER</h3>
+<div class="sidebody">
+<div class="status">✧ AI Assistant · Active</div>
+<div class="chat" id="chat">
+<div class="msg">I analyzed your G minor progression. Try adding a cinematic riser at bar 16 and sidechain compression on the bass.</div>
+<div class="suggestions">
+<button data-prompt="Add a cinematic riser">Add Riser</button>
+<button data-prompt="Apply sidechain to bass">Sidechain</button>
+<button data-prompt="Extend the track with a chorus">Extend Track</button>
+</div>
+</div>
+<div class="composer">
+<textarea id="prompt" placeholder="Describe what you want to create, refine or remix..."></textarea>
+<div class="composerfoot">
+<small>✦ AI Co-Producer</small>
+<button class="generate" id="send">Generate ↗</button>
+</div>
+</div>
+<div class="section">Quick Generation Controls</div>
+<label class="control">Creativity <input type="range" value="58"></label>
+<label class="control">Prompt Influence <input type="range" value="72"></label>
+<label class="control">Genre
+<select id="genre">
+<option>Synthwave / Cyberpunk</option>
+<option>Hip-Hop</option>
+<option>R&B / Soul</option>
+<option>EDM / House</option>
+<option>Lo-fi</option>
+<option>Ambient</option>
+<option>Pop</option>
+<option>Rock</option>
+</select>
+</label>
+<label class="control">Structure
+<select><option>Chorus</option><option>Verse</option><option>Build</option><option>Drop</option></select>
+</label>
+<label class="control">Output
+<select><option>Multi-track stems</option><option>Full mix</option><option>Drums only</option></select>
+</label>
+<button id="addTrack">＋ Add Track</button>
+</div>
+</aside>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const $$=s=>document.querySelectorAll(s);
+
+function toast(message){
+const t=$("#toast");
+t.textContent=message;
+t.style.display="block";
+clearTimeout(window.toastTimer);
+window.toastTimer=setTimeout(()=>t.style.display="none",2600);
+}
+
+// Draw decorative waveform previews.
+function drawWaves(){
+$$("canvas").forEach((canvas,index)=>{
+const rect=canvas.getBoundingClientRect();
+const w=Math.max(580,rect.width);
+const h=Math.max(80,rect.height);
+const d=window.devicePixelRatio||1;
+canvas.width=w*d;
+canvas.height=h*d;
+const ctx=canvas.getContext("2d");
+ctx.scale(d,d);
+const colors=["#45d8c7","#579fff","#a579ff","#ed70ae","#8e78ee","#d6a64f"];
+const color=colors[index%6];
+const kind=canvas.dataset.kind;
+const mid=h*.58;
+ctx.strokeStyle=color;
+ctx.fillStyle=color;
+ctx.lineWidth=1.5;
+
+if(kind==="pads"||kind==="fx"){
+ctx.beginPath();
+for(let i=0;i<w;i++){
+const env=.2+Math.pow(Math.sin(i/w*Math.PI*3),2)*.6;
+const amp=(kind==="pads"?7:13)*env;
+const y=mid+Math.sin(i*.03)*amp;
+if(i===0)ctx.moveTo(i,y);else ctx.lineTo(i,y);
+}
+for(let i=w-1;i>=0;i--){
+const env=.2+Math.pow(Math.sin(i/w*Math.PI*3),2)*.6;
+const amp=(kind==="pads"?7:13)*env;
+ctx.lineTo(i,mid-Math.sin(i*.03)*amp-3);
+}
+ctx.closePath();
+ctx.globalAlpha=.35;
+ctx.fill();
+ctx.globalAlpha=1;
+ctx.stroke();
+}else{
+for(let i=0;i<w;i+=kind==="drums"?7:5){
+let env=.25+Math.abs(Math.sin(i*.04)*Math.cos(i*.013))*.75;
+if(kind==="vocal")env=.15+Math.pow(Math.sin(i*.025),8)*.9;
+if(kind==="bass")env=.35+Math.abs(Math.sin(i*.009))*.6;
+let amp=(kind==="drums"?30:kind==="vocal"?28:kind==="bass"?20:24)*env;
+ctx.globalAlpha=.8;
+ctx.beginPath();
+ctx.moveTo(i,mid-amp);
+ctx.lineTo(i,mid+amp);
+ctx.stroke();
+}
+}
+});
+}
+window.addEventListener("load",drawWaves);
+window.addEventListener("resize",drawWaves);
+setTimeout(drawWaves,100);
+
+$("#ticks").innerHTML=Array.from({length:11},(_,i)=>"<span>"+(i*4+1)+"</span>").join("");
+
+// Playback timer: visual preview only.
+let playing=false;
+let seconds=0;
+let timer=null;
+
+function updateClock(){
+seconds+=.1;
+if(seconds>=195)seconds=0;
+$("#playhead").style.left=(8+seconds/195*82)+"%";
+}
+$("#play").onclick=()=>{
+playing=!playing;
+$("#play").textContent=playing?"Ⅱ":"▶";
+if(playing)timer=setInterval(updateClock,100);
+else clearInterval(timer);
+};
+$("#stop").onclick=()=>{
+playing=false;
+clearInterval(timer);
+seconds=0;
+$("#play").textContent="▶";
+$("#playhead").style.left="8%";
+};
+$("#restart").onclick=()=>{
+seconds=0;
+$("#playhead").style.left="8%";
+};
+$("#record").onclick=()=>toast("Microphone recording needs an audio engine connection.");
+
+// Track mute and solo controls.
+$$(".mute").forEach(b=>b.onclick=()=>{
+b.classList.toggle("active");
+b.style.background=b.classList.contains("active")?"#783747":"";
+toast(b.classList.contains("active")?"Track muted":"Track unmuted");
+});
+$$(".solo").forEach(b=>b.onclick=()=>{
+b.classList.toggle("active");
+toast(b.classList.contains("active")?"Solo enabled":"Solo disabled");
+});
+
+// AI assistant conversation preview.
+function addMessage(text,user=false){
+const m=document.createElement("div");
+m.className="msg"+(user?" user":"");
+m.textContent=text;
+$("#chat").appendChild(m);
+}
+function respond(prompt){
+const p=prompt.toLowerCase();
+let answer="Interesting idea. I can help plan the arrangement. Actual AI music generation requires connecting a music-generation service.";
+if(p.includes("riser"))answer="Try an 8-bar filtered noise riser. Gradually increase its pitch and brightness, then land on the next downbeat.";
+else if(p.includes("sidechain"))answer="Use the kick as the sidechain trigger for your bass. Try 3–5 dB of gain reduction with a medium release.";
+else if(p.includes("chorus")||p.includes("extend"))answer="Make the chorus bigger with a wider pad, an octave-up lead layer and a gradual filter opening.";
+else if(p.includes("drum"))answer="Try a steady kick, snare on beats 2 and 4, and light offbeat hi-hats.";
+else if(p.includes("vocal"))answer="Try a short vocal chop with quarter-note delay, plate reverb and a high-pass filter.";
+else if(p.includes("hip-hop"))answer="Try a warm sampled chord, punchy kick, crisp snare and a relaxed bassline.";
+addMessage(answer);
+}
+function sendPrompt(){
+const p=$("#prompt").value.trim();
+if(!p){toast("Write a music idea first.");return;}
+addMessage(p,true);
+$("#prompt").value="";
+setTimeout(()=>respond(p),250);
+}
+$("#send").onclick=sendPrompt;
+$("#prompt").addEventListener("keydown",e=>{
+if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendPrompt();}
+});
+$$("[data-prompt]").forEach(b=>b.onclick=()=>{
+const p=b.dataset.prompt;
+addMessage(p,true);
+setTimeout(()=>respond(p),200);
+});
+
+// Generation buttons are honest prototype actions.
+$("#quick").onclick=()=>{
+const genre=$("#genre").value;
+addMessage("Create a "+genre+" track.",true);
+respond("Create a "+genre+" track.");
+};
+$("#regen").onclick=()=>toast("Demo arrangement refreshed.");
+$("#stems").onclick=()=>toast("Stem generation needs an AI music service.");
+$("#export").onclick=()=>toast("Audio export needs a connected audio engine.");
+
+// Add a visual track.
+$("#addTrack").onclick=()=>{
+const name=prompt("Enter a track name:","AI Texture");
+if(!name)return;
+const row=document.createElement("div");
+row.className="track";
+row.style.setProperty("--c","#49b7c8");
+row.innerHTML=`
+<div class="info">
+<div class="name"></div>
+<div class="sub">[New audio track]</div>
+<div class="meter"><i></i><i></i></div>
+<div class="controls">
+<button class="small mute">M</button>
+<button class="small solo">S</button>
+</div>
+</div>
+<div class="lane"><div class="clip">
+<label>New track</label><canvas data-kind="lead"></canvas>
+</div></div>`;
+row.querySelector(".name").textContent=name;
+$("#timeline").appendChild(row);
+row.querySelector(".mute").onclick=()=>toast("Track mute toggled.");
+row.querySelector(".solo").onclick=()=>toast("Track solo toggled.");
+drawWaves();
+};
+</script>
+</body>
+</html>
